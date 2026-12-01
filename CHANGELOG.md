@@ -1,8 +1,11 @@
 # Changelog
 
-## 0.1.0 - Initial development build
+## 0.1.0-beta - First public beta
 
-Covers MVP phases 1-6 from the spec. Not yet verified in game.
+First public release for WoW Forever.
+
+### Fixed
+- **Starting hate:** a new enemy now starts at 15 hate after their first kill, not 16. Seeing your killer right after the death no longer counts as a new sighting.
 
 ### Added
 - **Foundation:** `.toc` for WoW Forever (Interface 16001), event dispatcher plus internal message bus, `NemesisForeverDB` SavedVariables with per-character ledgers, and faction detection.
@@ -16,13 +19,14 @@ Covers MVP phases 1-6 from the spec. Not yet verified in game.
 - **Revenge:** `PARTY_KILL` killing blows by you or your pet on known enemies are recorded.
 - **Encounter history:** a per-enemy log, capped by a setting (default 50 entries).
 - **UI:** the ledger window, the detail panel with the hate bar, the settings window, an AddOns settings entry, a minimap button and an addon compartment entry.
-- **Debug tools:** an event recorder, death snapshots, nameplate diagnostics, an API availability report, and synthetic test commands whose records are marked `[TEST]`, excluded from totals and removable with `/nemesis debug purge`.
+- **Debug tools:** an event recorder, death snapshots, nameplate diagnostics, an API availability report, and synthetic test commands whose records are marked `[TEST]`, excluded from totals and removable with `/nemesis debug purge`. `/nemesis debug theme horde | alliance | auto` previews either faction's theme.
 - **Armory link:** an ARMORY button in the detail panel shows a copyable link to the enemy's Forever Armory profile for your region. When the surname is unknown, it links to an Armory search instead.
 - **Localization:** a key-fallback `ns.L` table in `Locale.lua`.
 
 ### Changed
 - **Full names:** names now show as "First Last" everywhere. On Forever the surname arrives in the client's realm slot. `/nemesis add "First Last"` stores names the same way, so manual entries link up when the player appears.
 - **Sorting:** the list defaults to **Most recent**, by latest activity.
+- **Enemy list:** each row shows the enemy's level instead of their hate score, and the rank label is right-aligned. The hate bar in the detail panel spans the full panel width.
 - **Minimap button:** left-click opens the ledger. Right-click adds your current target without opening any window. Settings are no longer on the button.
 - **Manual hate:** Hate More and Cool Off are uncapped and can move a score across the full 0-100 range. Forgive resets the enemy's whole hate score to 0 and keeps death and revenge counts and history.
 - **Hate bar:** the side skulls and the glow are removed. Rank shows through bar color, border tint, icon and text.

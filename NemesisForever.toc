@@ -2,7 +2,7 @@
 ## Title: |TInterface\TargetingFrame\UI-RaidTargetingIcon_8:16:16|t |cffd93a3aNemesis|r |cffe7c45bForever|r
 ## Notes: Remembers the enemy players who kill you in world PvP, rates your rivalry and warns you when they show up again.
 ## Author: tanulku
-## Version: 0.1.0
+## Version: @project-version@
 ## IconTexture: Interface\TargetingFrame\UI-RaidTargetingIcon_8
 ## SavedVariables: NemesisForeverDB
 ## AddonCompartmentFunc: NemesisForever_OnCompartmentClick
