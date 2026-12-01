@@ -3,6 +3,7 @@
 ## Notes: Remembers the enemy players who kill you in world PvP, rates your rivalry and warns you when they show up again.
 ## Author: tanulku
 ## Version: @project-version@
+## X-Curse-Project-ID: 1843724
 ## IconTexture: Interface\TargetingFrame\UI-RaidTargetingIcon_8
 ## SavedVariables: NemesisForeverDB
 ## AddonCompartmentFunc: NemesisForever_OnCompartmentClick
