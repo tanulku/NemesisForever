@@ -1,0 +1,38 @@
+## Interface: 16001
+## Title: |TInterface\TargetingFrame\UI-RaidTargetingIcon_8:16:16|t |cffd93a3aNemesis|r |cffe7c45bForever|r
+## Notes: Remembers the enemy players who kill you in world PvP, rates your rivalry and warns you when they show up again.
+## Author: tanulku
+## Version: 0.1.0
+## IconTexture: Interface\TargetingFrame\UI-RaidTargetingIcon_8
+## SavedVariables: NemesisForeverDB
+## AddonCompartmentFunc: NemesisForever_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: NemesisForever_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: NemesisForever_OnCompartmentLeave
+
+Core.lua
+Locale.lua
+Constants.lua
+Events.lua
+Debug.lua
+Database.lua
+
+Rivalry\Rankings.lua
+Rivalry\EncounterHistory.lua
+Rivalry\HateMeter.lua
+
+Detection\ZoneRules.lua
+Detection\DeathAttribution.lua
+Detection\Proximity.lua
+Detection\Revenge.lua
+
+UI\Theme.lua
+UI\HateBar.lua
+UI\EnemyList.lua
+UI\EnemyDetails.lua
+UI\MainFrame.lua
+UI\Alerts.lua
+UI\Nameplates.lua
+UI\Minimap.lua
+UI\Settings.lua
+
+Commands.lua

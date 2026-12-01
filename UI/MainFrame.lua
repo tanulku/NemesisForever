@@ -1,0 +1,249 @@
+-- NemesisForever - Main ledger window (/nemesis)
+
+local ADDON, ns = ...
+local L = ns.L
+local UI, Theme = ns.UI, ns.Theme
+
+local Main = {}
+ns.Main = Main
+
+local frame
+local state = { search = "", sort = "RECENT", filter = "ALL" }
+
+local SORTS = {
+  { value = "RECENT", text = L["Most recent"] },
+  { value = "HATE", text = L["Hate"] },
+  { value = "DEATHS", text = L["Deaths"] },
+  { value = "REVENGE", text = L["Revenge kills"] },
+  { value = "SEEN", text = L["Last seen"] },
+  { value = "NAME", text = L["Name"] },
+}
+
+-- Latest thing that happened with this enemy (added, seen, killed you, revenge).
+local function LastActivity(rec)
+  return math.max(rec.lastSeenAt or 0, rec.lastKilledPlayerAt or 0, rec.lastRevengeAt or 0, rec.firstEncounter or 0)
+end
+
+-- Numeric sort keys, highest first. NAME sorts alphabetically instead.
+local SORT_VALUE = {
+  RECENT = LastActivity,
+  HATE = function(r) return r.hateScore or 0 end,
+  DEATHS = function(r) return r.deathsTo or 0 end,
+  REVENGE = function(r) return r.revengeKills or 0 end,
+  SEEN = function(r) return r.lastSeenAt or 0 end,
+}
+
+local function FilterOptions()
+  local opts = {
+    { value = "ALL", text = L["All"] },
+    { value = "NEMESIS", text = L["Nemesis+"] },
+    { value = "PINNED", text = L["Pinned"] },
+    { value = "ZONE", text = L["Seen in this zone"] },
+  }
+  local classes = {}
+  for _, rec in pairs(ns.Ledger:Enemies()) do
+    if rec.class then classes[rec.class] = true end
+  end
+  local sorted = {}
+  for cls in pairs(classes) do sorted[#sorted + 1] = cls end
+  table.sort(sorted)
+  for _, cls in ipairs(sorted) do
+    opts[#opts + 1] = { value = "CLASS:" .. cls, text = ns.ClassName(cls) }
+  end
+  return opts
+end
+
+local function Passes(rec, zone)
+  local q = state.search
+  if q ~= "" then
+    local hay = ns.DisplayName(rec):lower() .. " " .. (rec.notes or ""):lower()
+    if not hay:find(q, 1, true) then return false end
+  end
+  local f = state.filter
+  if f == "NEMESIS" then return ns.Rankings:AtLeast(rec.rank, "NEMESIS") end
+  if f == "PINNED" then return rec.pinned end
+  if f == "ZONE" then return rec.lastSeenZone == zone or rec.lastDeathZone == zone end
+  local cls = f:match("^CLASS:(.+)$")
+  if cls then return rec.class == cls end
+  return true
+end
+
+local function Sorted()
+  local zone = ns.CurrentZone()
+  local out = {}
+  for _, rec in pairs(ns.Ledger:Enemies()) do
+    if Passes(rec, zone) then out[#out + 1] = rec end
+  end
+  local value = SORT_VALUE[state.sort]
+  table.sort(out, function(a, b)
+    local ap, bp = a.pinned and true or false, b.pinned and true or false
+    if ap ~= bp then return ap end
+    if value then
+      local va, vb = value(a), value(b)
+      if va ~= vb then return va > vb end
+      if a.hateScore ~= b.hateScore then return a.hateScore > b.hateScore end
+    end
+    local an, bn = ns.DisplayName(a):lower(), ns.DisplayName(b):lower()
+    if an ~= bn then return an < bn end
+    return a.key < b.key
+  end)
+  return out
+end
+
+local function Build()
+  frame = CreateFrame("Frame", "NemesisForeverMainFrame", UIParent, "BackdropTemplate")
+  frame:SetSize(730, 620)
+  frame:SetPoint("CENTER")
+  frame:SetFrameStrata("HIGH")
+  frame:SetToplevel(true)
+  frame:SetClampedToScreen(true)
+  frame:SetMovable(true)
+  frame:EnableMouse(true)
+  frame:RegisterForDrag("LeftButton")
+  frame:SetScript("OnDragStart", frame.StartMoving)
+  frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+  UI.Window(frame):SetText("Nemesis Forever")
+  UI.WindowClose(frame)
+  tinsert(UISpecialFrames, "NemesisForeverMainFrame")
+  local inset = frame.inset
+
+  -- Header: dark faction section (like the quest log's "Rewards" band)
+  local header = UI.Section(frame)
+  header:SetPoint("TOPLEFT", inset.side, -inset.top)
+  header:SetPoint("TOPRIGHT", -inset.side, -inset.top)
+  header:SetHeight(64)
+  header:SetClipsChildren(true)
+
+  local crest = header:CreateTexture(nil, "ARTWORK")
+  crest:SetTexture(Theme:GetTexture("CREST"))
+  crest:SetSize(120, 120)
+  crest:SetPoint("RIGHT", header, "RIGHT", 14, -8)
+  crest:SetAlpha(0.22)
+
+  local icon = header:CreateTexture(nil, "OVERLAY")
+  icon:SetTexture(Theme:GetTexture("FACTION_ICON"))
+  icon:SetSize(44, 44)
+  icon:SetPoint("LEFT", 10, 0)
+
+  local title = UI.Text(header, 24, "LIGHT_TITLE", true)
+  title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 10, -2)
+  title:SetText(Theme:GetTitle())
+
+  local subtitle = UI.Text(header, 11, "LIGHT_MUTED")
+  subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
+  subtitle:SetText(L["Your enemies remember you. You remember them."])
+
+  local accent = UI.Divider(frame, "RULE_DARK", 0.9)
+  accent:SetPoint("TOPLEFT", header, "BOTTOMLEFT")
+  accent:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT")
+  accent:SetHeight(2)
+
+  -- Toolbar (on the dark window body)
+  local searchLabel = UI.Text(frame, 12, "LIGHT_TEXT")
+  searchLabel:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 6, -16)
+  searchLabel:SetText(L["Search:"])
+  local search = UI.EditBox(frame, 170, 22, 40)
+  search:SetPoint("LEFT", searchLabel, "RIGHT", 10, 0)
+  search:SetScript("OnTextChanged", function(self)
+    state.search = ns.Trim(self:GetText()):lower()
+    Main:Refresh()
+  end)
+  search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+
+  local sortLabel = UI.Text(frame, 12, "LIGHT_TEXT")
+  sortLabel:SetPoint("LEFT", search, "RIGHT", 14, 0)
+  sortLabel:SetText(L["Sort:"])
+  local sort = UI.Choice(frame, 120, SORTS, function() return state.sort end, function(v)
+    state.sort = v
+    Main:Refresh()
+  end)
+  sort:SetPoint("LEFT", sortLabel, "RIGHT", 6, 0)
+
+  local filterLabel = UI.Text(frame, 12, "LIGHT_TEXT")
+  filterLabel:SetPoint("LEFT", sort, "RIGHT", 14, 0)
+  filterLabel:SetText(L["Show:"])
+  local filter = UI.Choice(frame, 140, FilterOptions, function() return state.filter end, function(v)
+    state.filter = v
+    Main:Refresh()
+  end)
+  filter:SetPoint("LEFT", filterLabel, "RIGHT", 6, 0)
+  frame.filterButton = filter
+
+  -- Footer: dark section with totals and actions
+  local footerBand = UI.Section(frame)
+  footerBand:SetPoint("BOTTOMLEFT", inset.side, inset.bottom)
+  footerBand:SetPoint("BOTTOMRIGHT", -inset.side, inset.bottom)
+  footerBand:SetHeight(36)
+
+  local footer = UI.Text(footerBand, 12, "LIGHT_TEXT")
+  footer:SetPoint("LEFT", 12, 0)
+  frame.footer = footer
+
+  local settingsBtn = UI.Button(footerBand, L["Settings"], 96, 22, function() ns.Settings:Toggle() end)
+  settingsBtn:SetPoint("RIGHT", -8, 0)
+  local addBtn = UI.Button(footerBand, L["Add Target"], 96, 22, function() ns.Commands:AddTarget() end)
+  addBtn:SetPoint("RIGHT", settingsBtn, "LEFT", -6, 0)
+  addBtn.tooltip = L["Add your current target (an enemy-faction player) to the ledger."]
+
+  -- Body: two parchment pages, list and details
+  local list = UI.EnemyList(frame)
+  list:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -48)
+  list:SetPoint("BOTTOMLEFT", footerBand, "TOPLEFT", 0, 6)
+  list:SetWidth(356)
+  list.onSelect = function(rec) Main:Select(rec.key) end
+  frame.list = list
+
+  local details = UI.EnemyDetails(frame)
+  details:SetPoint("TOPLEFT", list, "TOPRIGHT", 6, 0)
+  details:SetPoint("BOTTOMRIGHT", footerBand, "TOPRIGHT", 0, 6)
+  frame.details = details
+
+  frame:SetScript("OnShow", function() Main:Refresh() end)
+  frame:Hide()
+end
+
+function Main:Select(key)
+  self.selected = key
+  if frame then
+    frame.list:SetSelected(key)
+    frame.details:SetRecord(ns.Ledger:Get(key))
+  end
+end
+
+function Main:Refresh()
+  if not frame or not frame:IsShown() then return end
+  frame:SetScale(ns.settings.uiScale or 1)
+  local data = Sorted()
+  if self.selected and not ns.Ledger:Get(self.selected) then self.selected = nil end
+  if not self.selected and data[1] then self.selected = data[1].key end
+  frame.list:SetData(data)
+  frame.list:SetSelected(self.selected)
+  frame.details:SetRecord(ns.Ledger:Get(self.selected))
+  frame.filterButton:Refresh()
+
+  local t = ns.Ledger:Totals()
+  frame.footer:SetText(string.format(L["Killed you: %d     Revenge kills: %d     Enemies: %d"],
+    t.deaths, t.revenge, t.enemies))
+end
+
+function Main:Show(key)
+  if not ns.char then return end
+  if not frame then Build() end
+  if key then self.selected = key end
+  frame:Show()
+  self:Refresh()
+end
+
+function Main:Hide()
+  if frame then frame:Hide() end
+end
+
+function Main:Toggle()
+  if frame and frame:IsShown() then self:Hide() else self:Show() end
+end
+
+ns:Listen("LEDGER_CHANGED", function()
+  if frame and frame:IsShown() then
+    ns:Throttle("main-refresh", ns.Const.UI_REFRESH_THROTTLE, function() Main:Refresh() end)
+  end
+end)

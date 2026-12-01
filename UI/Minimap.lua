@@ -1,0 +1,109 @@
+-- NemesisForever - Minimap button + AddOn compartment entry
+
+local ADDON, ns = ...
+local L = ns.L
+local UI, Theme = ns.UI, ns.Theme
+
+local MM = {}
+ns.Minimap = MM
+
+local button
+
+local function UpdatePosition()
+  local angle = math.rad(ns.settings.minimapAngle or 200)
+  local radius = (Minimap:GetWidth() / 2) + 6
+  button:ClearAllPoints()
+  button:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+end
+
+local function ShowTooltip(owner, anchor)
+  GameTooltip:SetOwner(owner, anchor or "ANCHOR_LEFT")
+  local accent = Theme:GetColor("ACCENT")
+  GameTooltip:AddLine("Nemesis Forever", accent[1], accent[2], accent[3])
+  local t = ns.Ledger:Totals()
+  if t.top then
+    local c = Theme:GetRankColor(t.top.rank)
+    GameTooltip:AddDoubleLine(L["Top rival:"], string.format("%s  %d  %s", ns.DisplayName(t.top), t.top.hateScore,
+      ns.Rankings:Label(t.top.rank)), 0.8, 0.8, 0.8, c[1], c[2], c[3])
+  end
+  GameTooltip:AddDoubleLine(L["Recorded enemies:"], t.enemies, 0.8, 0.8, 0.8, 1, 1, 1)
+  GameTooltip:AddDoubleLine(L["Killed you / Revenge:"], t.deaths .. " / " .. t.revenge, 0.8, 0.8, 0.8, 1, 1, 1)
+  GameTooltip:AddLine(" ")
+  GameTooltip:AddLine(L["Left-click: open ledger"], 0.6, 0.6, 0.6)
+  GameTooltip:AddLine(L["Right-click: add current target   Drag: move"], 0.6, 0.6, 0.6)
+  GameTooltip:Show()
+end
+
+local function Build()
+  button = CreateFrame("Button", "NemesisForeverMinimapButton", Minimap)
+  button:SetSize(31, 31)
+  button:SetFrameStrata("MEDIUM")
+  button:SetFrameLevel(8)
+  button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  button:RegisterForDrag("LeftButton")
+  button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+  local bg = button:CreateTexture(nil, "BACKGROUND")
+  bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+  bg:SetSize(20, 20)
+  bg:SetPoint("CENTER")
+  UI.SetColor(bg, "PRIMARY", 1)
+
+  local icon = button:CreateTexture(nil, "ARTWORK")
+  icon:SetTexture(Theme:GetTexture("FACTION_ICON"))
+  icon:SetSize(20, 20)
+  icon:SetPoint("CENTER", 0, 1)
+
+  local skull = button:CreateTexture(nil, "OVERLAY", nil, 2)
+  skull:SetTexture(Theme:GetTexture("SKULL"))
+  skull:SetSize(12, 12)
+  skull:SetPoint("BOTTOMRIGHT", -5, 5)
+
+  local border = button:CreateTexture(nil, "OVERLAY")
+  border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  border:SetSize(53, 53)
+  border:SetPoint("TOPLEFT")
+  UI.SetColor(border, "ACCENT", 1)
+
+  button:SetScript("OnClick", function(_, btn)
+    if btn == "RightButton" then ns.Commands:AddTarget(false) else ns.Main:Toggle() end
+  end)
+  button:SetScript("OnDragStart", function(self)
+    self:SetScript("OnUpdate", function()
+      local mx, my = Minimap:GetCenter()
+      local cx, cy = GetCursorPosition()
+      local s = Minimap:GetEffectiveScale()
+      ns.settings.minimapAngle = math.deg(math.atan2(cy / s - my, cx / s - mx))
+      UpdatePosition()
+    end)
+  end)
+  button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+  button:SetScript("OnEnter", function(self) ShowTooltip(self) end)
+  button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+function MM:Refresh()
+  if not ns.settings.minimap then
+    if button then button:Hide() end
+    return
+  end
+  if not button then Build() end
+  UpdatePosition()
+  button:Show()
+end
+
+ns:Listen("LOGIN", function() MM:Refresh() end)
+ns:Listen("SETTINGS_CHANGED", function() MM:Refresh() end)
+
+-- AddOn compartment (declared in the .toc)
+function NemesisForever_OnCompartmentClick(_, button)
+  if button == "RightButton" then ns.Commands:AddTarget(false) else ns.Main:Toggle() end
+end
+
+function NemesisForever_OnCompartmentEnter(_, menuButton)
+  ShowTooltip(menuButton, "ANCHOR_LEFT")
+end
+
+function NemesisForever_OnCompartmentLeave()
+  GameTooltip:Hide()
+end
