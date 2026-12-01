@@ -101,6 +101,7 @@ local SHARED_TEXTURES = {
   SKULL = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8",
   PIN = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1",
   SWORDS = "Interface\\WorldStateFrame\\CombatSwords",
+  HELMET = "Interface\\AddOns\\NemesisForever\\Media\\helmet",
 }
 
 -- Retail metal window chrome, applied with NineSliceUtil when the client has it.

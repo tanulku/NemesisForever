@@ -45,23 +45,19 @@ local function Build()
 
   local bg = button:CreateTexture(nil, "BACKGROUND")
   bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
-  bg:SetSize(20, 20)
-  bg:SetPoint("CENTER")
+  bg:SetSize(24, 24)
+  bg:SetPoint("CENTER", 0, 1)
   UI.SetColor(bg, "PRIMARY", 1)
 
   local icon = button:CreateTexture(nil, "ARTWORK")
-  icon:SetTexture(Theme:GetTexture("FACTION_ICON"))
-  icon:SetSize(20, 20)
+  icon:SetTexture(Theme:GetTexture("HELMET"))
+  icon:SetSize(22, 22)
   icon:SetPoint("CENTER", 0, 1)
 
-  local skull = button:CreateTexture(nil, "OVERLAY", nil, 2)
-  skull:SetTexture(Theme:GetTexture("SKULL"))
-  skull:SetSize(12, 12)
-  skull:SetPoint("BOTTOMRIGHT", -5, 5)
-
+  -- At 50px the ring's centre lines up with the button's centre (LibDBIcon layout).
   local border = button:CreateTexture(nil, "OVERLAY")
   border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-  border:SetSize(53, 53)
+  border:SetSize(50, 50)
   border:SetPoint("TOPLEFT")
   UI.SetColor(border, "ACCENT", 1)
 

@@ -27,7 +27,7 @@ First public release for WoW Forever.
 - **Full names:** names now show as "First Last" everywhere. On Forever the surname arrives in the client's realm slot. `/nemesis add "First Last"` stores names the same way, so manual entries link up when the player appears.
 - **Sorting:** the list defaults to **Most recent**, by latest activity.
 - **Enemy list:** each row shows the enemy's level instead of their hate score, and the rank label is right-aligned. The hate bar in the detail panel spans the full panel width.
-- **Minimap button:** left-click opens the ledger. Right-click adds your current target without opening any window. Settings are no longer on the button.
+- **Minimap button:** left-click opens the ledger. Right-click adds your current target without opening any window. Settings are no longer on the button. The button icon is now the Nemesis Forever helmet instead of the faction logo and raid skull.
 - **Manual hate:** Hate More and Cool Off are uncapped and can move a score across the full 0-100 range. Forgive resets the enemy's whole hate score to 0 and keeps death and revenge counts and history.
 - **Hate bar:** the side skulls and the glow are removed. Rank shows through bar color, border tint, icon and text.
 - **Alerts:** the death banner moves below Blizzard popups such as Release Spirit. "Who killed you?" opens in the screen center. Added `/nemesis testprompt`.
