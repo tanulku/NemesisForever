@@ -157,8 +157,23 @@ local function Build()
   title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 10, -2)
   title:SetText(Theme:GetTitle())
 
+  local mini = UI.CheckBox(header, L["Minimap button"],
+    function() return ns.settings.minimap end,
+    function(v) ns.settings.minimap = v; ns:Fire("SETTINGS_CHANGED") end,
+    "LIGHT_TEXT")
+  mini:SetPoint("RIGHT", header, "RIGHT", -114, 0)
+  mini:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L["The Nemesis Forever button on the minimap. Hidden, open the ledger with /nemesis."], 1, 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  mini:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  frame.minimapCheck = mini
+
   local subtitle = UI.Text(header, 11, "LIGHT_MUTED")
   subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
+  subtitle:SetPoint("RIGHT", mini, "LEFT", -12, 0)
+  subtitle:SetWordWrap(false)
   subtitle:SetText(L["Your enemies remember you. You remember them."])
   frame.subtitle = subtitle
 
@@ -273,6 +288,7 @@ function Main:Refresh()
   frame.details:SetRecord(ns.Ledger:Get(self.selected))
   frame.sortButton:Refresh()
   frame.filterButton:Refresh()
+  if frame.minimapCheck then frame.minimapCheck:Refresh() end
 
   local t = ns.Ledger:Totals()
   frame.footer:SetText(string.format(L["Killed you: %d     Revenge kills: %d     Enemies: %d"],

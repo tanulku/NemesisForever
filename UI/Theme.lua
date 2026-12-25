@@ -404,10 +404,10 @@ function UI.CloseButton(parent, onClick)
   return b
 end
 
-function UI.CheckBox(parent, label, get, set)
+function UI.CheckBox(parent, label, get, set, token)
   local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
   cb:SetSize(24, 24)
-  cb.text = UI.Text(cb, 12, "INK")
+  cb.text = UI.Text(cb, 12, token or "INK")
   cb.text:SetPoint("LEFT", cb, "RIGHT", 4, 0)
   cb.text:SetText(label)
   cb:SetScript("OnClick", function(self) set(self:GetChecked() and true or false) end)

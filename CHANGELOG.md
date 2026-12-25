@@ -16,6 +16,7 @@ Synchronized with all Nemesis fixes and polish from Arsenal Forever v1.3.0, refr
 ### Changed
 - **Unified visual theme:** replaced the Alliance/Horde palette split with the unified dark-crimson, antique-gold, and aged-parchment theme (title `NEMESIS LEDGER`). Removed `/nemesis debug theme` and cleared any leftover `themeOverride` setting on load.
 - **Branding assets:** installed finalized war-helm textures as `Media/icon.tga` and `Media/minimap.tga` (replacing `Media/helmet.tga`), updated `IconTexture` in `NemesisForever.toc` to the bundled icon, removed the inline skull icon from the addon title, and switched the minimap button backdrop to neutral dark charcoal.
+- **Header minimap toggle:** moved the **Minimap button** checkbox into the top-right header of both the ledger and settings windows (matching Arsenal Forever and Range Forever), with both windows staying synced when toggled.
 - **Event & runtime performance:** moved addon lifecycle onto a dedicated frame so gameplay events only register while active, registered the debug watcher frame's events only while debug mode is enabled (`Debug:SetActive`), cached zone trackability with a 10-second `observed[guid]` fast-path in death attribution, and added `Ledger:HasPotentialMatch` plus an empty-ledger fast-exit in proximity matching.
 
 ## 0.1.0-beta - First public beta

@@ -26,7 +26,6 @@ local CHECKS = {
   { key = "includeSpecialZones", text = "Include special PvP zones" },
   { key = "strongSoundBloodNemesis", text = "Stronger sound for pinned Blood Nemesis" },
   { key = "animations", text = "Animations" },
-  { key = "minimap", text = "Show minimap button" },
 }
 
 local TOOLTIPS = {
@@ -56,11 +55,32 @@ local function Build()
   header:SetPoint("TOPLEFT", inset.side, -inset.top)
   header:SetPoint("TOPRIGHT", -inset.side, -inset.top)
   header:SetHeight(36)
+  frame.controls = {}
+  local function Track(c)
+    frame.controls[#frame.controls + 1] = c
+    return c
+  end
+
+  local s = ns.settings
   local title = UI.Text(header, 20, "LIGHT_TITLE", true)
   title:SetPoint("LEFT", 12, 0)
   title:SetText(L["Settings"])
-  local pausedNote = UI.Text(header, 11, "ACCENT", false, "RIGHT")
-  pausedNote:SetPoint("RIGHT", -12, 0)
+  local mini = Track(UI.CheckBox(header, L["Minimap button"],
+    function() return s.minimap end,
+    function(v) s.minimap = v; Changed() end,
+    "LIGHT_TEXT"))
+  mini:SetPoint("RIGHT", header, "RIGHT", -114, 0)
+  mini:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L["The Nemesis Forever button on the minimap. Hidden, open the ledger with /nemesis."], 1, 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  mini:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+  local pausedNote = UI.Text(header, 11, "ACCENT", false, "LEFT")
+  pausedNote:SetPoint("LEFT", title, "RIGHT", 12, 0)
+  pausedNote:SetPoint("RIGHT", mini, "LEFT", -10, 0)
+  pausedNote:SetWordWrap(false)
   pausedNote:SetText(L["Paused while Arsenal Forever is enabled"])
   pausedNote:Hide()
   frame.pausedNote = pausedNote
@@ -69,13 +89,6 @@ local function Build()
   panel:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -6)
   panel:SetPoint("BOTTOMRIGHT", -inset.side, inset.bottom + 40)
 
-  frame.controls = {}
-  local function Track(c)
-    frame.controls[#frame.controls + 1] = c
-    return c
-  end
-
-  local s = ns.settings
   for i, def in ipairs(CHECKS) do
     local col = (i - 1) % 2
     local row = math.floor((i - 1) / 2)
@@ -197,6 +210,9 @@ end
 
 ns:Listen("LOGIN", function() pcall(RegisterBlizzardPanel) end)
 ns:Listen("SETTINGS_CHANGED", function()
-  if frame and frame:IsShown() then frame:SetScale(ns.settings.uiScale or 1) end
+  if frame and frame:IsShown() then
+    frame:SetScale(ns.settings.uiScale or 1)
+    for _, c in ipairs(frame.controls) do c:Refresh() end
+  end
   ns.Main:Refresh()
 end)
