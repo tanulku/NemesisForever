@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.0 - Standalone relaunch (2026-12-24)
+
+Synchronized with all Nemesis fixes and polish from Arsenal Forever v1.3.0, refreshed branding assets, and zero-conflict coexistence.
+
+### Fixed
+- **Nameplate secret-value error:** measured rank label widths on an off-plate `FontString` with caching so WoW Forever's secret nameplate geometry can no longer taint `GetStringWidth()` arithmetic. Added secret-safe guards in marker creation/anchoring/icon state and forbidden-plate plus `pcall` guards across `Unmark`, `RefreshActive`, and `HideAll`.
+- **Alert & prompt layering:** raised both center-screen banners (`SetFrameLevel(100)`) and the "Who killed you?" prompt (`SetToplevel(true)`) to `FULLSCREEN_DIALOG` so they stay readable above other interface frames.
+- **Test commands faction lookup:** updated `Alerts:Test()` and `/nemesis testprompt` to read the player's faction directly instead of depending on the removed theme faction getter.
+
+### Added
+- **Arsenal Forever coexistence:** if Arsenal Forever is loaded alongside standalone Nemesis Forever, Nemesis Forever prints a one-time reminder, pauses tracking, alerts, and nameplate markers, skips `/nemesis` and `/nf` registration so Arsenal owns them cleanly, and shows a paused notice in the ledger, settings window, and minimap tooltip. SavedVariables (`NemesisForeverDB`), frame names, font objects, popup keys, and nameplate marker keys remain completely isolated.
+- **Clickable Enemy List headers & sorting:** added `Name`, `Class`, `Level`, and `Hate` column headers with crisp 5×3 sort arrows, crimson active underlines, hover tooltips, `Class` and `Level` sort options (unknown values sorted last), a wider `34 px` `Level` column, and dynamic proportional scrollbars for both the Enemy List and Encounter History.
+
+### Changed
+- **Unified visual theme:** replaced the Alliance/Horde palette split with the unified dark-crimson, antique-gold, and aged-parchment theme (title `NEMESIS LEDGER`). Removed `/nemesis debug theme` and cleared any leftover `themeOverride` setting on load.
+- **Branding assets:** installed finalized war-helm textures as `Media/icon.tga` and `Media/minimap.tga` (replacing `Media/helmet.tga`), updated `IconTexture` in `NemesisForever.toc` to the bundled icon, removed the inline skull icon from the addon title, and switched the minimap button backdrop to neutral dark charcoal.
+- **Event & runtime performance:** moved addon lifecycle onto a dedicated frame so gameplay events only register while active, registered the debug watcher frame's events only while debug mode is enabled (`Debug:SetActive`), cached zone trackability with a 10-second `observed[guid]` fast-path in death attribution, and added `Ledger:HasPotentialMatch` plus an empty-ledger fast-exit in proximity matching.
+
 ## 0.1.0-beta - First public beta
 
 First public release for WoW Forever.

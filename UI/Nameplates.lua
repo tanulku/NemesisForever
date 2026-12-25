@@ -21,8 +21,10 @@ end
 local function CreateMarker(plate)
   local m = CreateFrame("Frame", nil, plate)
   m:SetSize(16, 16)
-  m:SetFrameStrata(plate:GetFrameStrata())
-  m:SetFrameLevel(plate:GetFrameLevel() + 20)
+  local strata = plate.GetFrameStrata and ns.Safe(plate:GetFrameStrata())
+  if strata then m:SetFrameStrata(strata) end
+  local level = plate.GetFrameLevel and ns.Safe(plate:GetFrameLevel())
+  if type(level) == "number" then m:SetFrameLevel(level + 20) end
   m:EnableMouse(false)
 
   m.glow = m:CreateTexture(nil, "BACKGROUND")
@@ -46,7 +48,8 @@ end
 local function Anchor(m, plate)
   m:ClearAllPoints()
   local name = plate.UnitFrame and plate.UnitFrame.name
-  if name and name.IsShown and name:IsShown() then
+  local nameShown = name and name.IsShown and ns.Safe(name:IsShown())
+  if nameShown then
     m:SetPoint("BOTTOM", name, "TOP", 0, 2)
   else
     m:SetPoint("BOTTOM", plate, "TOP", 0, 2)
@@ -59,18 +62,58 @@ local function WorldColor(c)
   return c[1] + (1 - c[1]) * k, c[2] + (1 - c[2]) * k, c[3] + (1 - c[3]) * k
 end
 
+local measureFS
+local labelWidths = {}
+
+-- Measure rank labels off the nameplate so Blizzard's secret nameplate geometry
+-- cannot taint arithmetic on GetStringWidth().
+local function MeasureLabelWidth(text, fallbackFS)
+  local cached = labelWidths[text]
+  if cached then return cached end
+
+  if not measureFS and UIParent and UIParent.CreateFontString then
+    measureFS = UIParent:CreateFontString(nil, "OVERLAY")
+    measureFS:SetFontObject(UI.Font(10, false, "OUTLINE"))
+    measureFS:Hide()
+  end
+
+  if measureFS then
+    measureFS:SetText(text)
+    local w = ns.Safe(measureFS:GetStringWidth())
+    if type(w) == "number" and w > 0 then
+      labelWidths[text] = w
+      return w
+    end
+  end
+
+  if fallbackFS and fallbackFS.GetStringWidth then
+    local w = ns.Safe(fallbackFS:GetStringWidth())
+    if type(w) == "number" and w > 0 then
+      labelWidths[text] = w
+      return w
+    end
+  end
+
+  return #text * 7
+end
+
 local function Apply(m, rec)
   local c = Theme:GetRankColor(rec.rank)
   UI.SetRankIcon(m.icon, rec.rank, rec.pinned)
-  if not m.icon:IsShown() then
+  local iconShown = m.icon:IsShown()
+  if ns.IsSecret(iconShown) then
+    iconShown = rec.pinned or ns.Rankings:AtLeast(rec.rank, "RIVAL")
+  end
+  if not iconShown then
     m.icon:SetTexture(Theme:GetTexture("SWORDS"))
     m.icon:SetTexCoord(0, 0.5, 0, 0.5)
     m.icon:Show()
   end
-  m.label:SetText(ns.Rankings:Label(rec.rank):upper())
+  local text = ns.Rankings:Label(rec.rank):upper()
+  m.label:SetText(text)
   m.label:SetTextColor(WorldColor(c))
   -- Size to icon + label so the pair is centered over the name.
-  m:SetWidth(16 + 3 + m.label:GetStringWidth())
+  m:SetWidth(16 + 3 + MeasureLabelWidth(text, m.label))
   local high = ns.Rankings:AtLeast(rec.rank, "NEMESIS")
   m.glow:SetShown(high)
   m.glow:SetVertexColor(c[1], c[2], c[3], 0.35)
@@ -96,24 +139,47 @@ end
 
 function NP:Unmark(unit)
   local plate = C_NamePlate and C_NamePlate.GetNamePlateForUnit and C_NamePlate.GetNamePlateForUnit(unit)
-  if plate and plate.NemesisForeverMarker then plate.NemesisForeverMarker:Hide() end
-  if plate then active[plate] = nil end
+  if not plate then return end
+  if not (plate.IsForbidden and plate:IsForbidden()) then
+    local m = plate.NemesisForeverMarker
+    if m then pcall(m.Hide, m) end
+  end
+  active[plate] = nil
 end
 
 function NP:RefreshActive()
   for plate, key in pairs(active) do
-    local rec = ns.Ledger:Get(key)
-    local m = plate.NemesisForeverMarker
-    if m then
-      if rec and ns.settings.nameplateMarkers and not rec.muted then
-        Apply(m, rec)
-        m:Show()
-      else
-        m:Hide()
+    if plate.IsForbidden and plate:IsForbidden() then
+      active[plate] = nil
+    else
+      local m = plate.NemesisForeverMarker
+      if not m then
         active[plate] = nil
+      else
+        local rec = ns.Ledger:Get(key)
+        local ok = pcall(function()
+          if rec and ns.settings.nameplateMarkers and not rec.muted then
+            Apply(m, rec)
+            m:Show()
+          else
+            m:Hide()
+            active[plate] = nil
+          end
+        end)
+        if not ok then active[plate] = nil end
       end
     end
   end
+end
+
+function NP:HideAll()
+  for plate in pairs(active) do
+    if not (plate.IsForbidden and plate:IsForbidden()) then
+      local m = plate.NemesisForeverMarker
+      if m then pcall(m.Hide, m) end
+    end
+  end
+  wipe(active)
 end
 
 ns:Listen("ENEMY_PLATE", function(unit, rec) NP:Mark(unit, rec) end)
@@ -122,9 +188,16 @@ ns:Listen("LEDGER_CHANGED", function()
   ns:Throttle("plates-refresh", ns.Const.UI_REFRESH_THROTTLE, function() NP:RefreshActive() end)
 end)
 ns:Listen("SETTINGS_CHANGED", function()
-  if ns.settings.nameplateMarkers then
+  if ns:IsEnabled() and ns.settings.nameplateMarkers then
     ns.Proximity:Rescan()
   else
-    NP:RefreshActive()
+    NP:HideAll()
+  end
+end)
+ns:Listen("ENABLED_CHANGED", function(on)
+  if on and ns.settings.nameplateMarkers then
+    ns.Proximity:Rescan()
+  else
+    NP:HideAll()
   end
 end)

@@ -8,7 +8,12 @@ local Main = {}
 ns.Main = Main
 
 local frame
-local state = { search = "", sort = "RECENT", filter = "ALL" }
+local state = { search = "", sort = "RECENT", sortDir = "DESC", filter = "ALL" }
+
+local function DefaultSortDir(sortKey)
+  if sortKey == "NAME" or sortKey == "CLASS" then return "ASC" end
+  return "DESC"
+end
 
 local SORTS = {
   { value = "RECENT", text = L["Most recent"] },
@@ -17,6 +22,8 @@ local SORTS = {
   { value = "REVENGE", text = L["Revenge kills"] },
   { value = "SEEN", text = L["Last seen"] },
   { value = "NAME", text = L["Name"] },
+  { value = "CLASS", text = L["Class"] },
+  { value = "LEVEL", text = L["Level"] },
 }
 
 -- Latest thing that happened with this enemy (added, seen, killed you, revenge).
@@ -24,14 +31,20 @@ local function LastActivity(rec)
   return math.max(rec.lastSeenAt or 0, rec.lastKilledPlayerAt or 0, rec.lastRevengeAt or 0, rec.firstEncounter or 0)
 end
 
--- Numeric sort keys, highest first. NAME sorts alphabetically instead.
+-- Numeric sort keys, highest first. NAME and CLASS sort alphabetically instead.
 local SORT_VALUE = {
   RECENT = LastActivity,
   HATE = function(r) return r.hateScore or 0 end,
   DEATHS = function(r) return r.deathsTo or 0 end,
   REVENGE = function(r) return r.revengeKills or 0 end,
   SEEN = function(r) return r.lastSeenAt or 0 end,
+  LEVEL = function(r) return r.level or 0 end,
 }
+
+local function ClassSortKey(rec)
+  local c = ns.ClassName(rec.class)
+  return c and c:lower() or nil
+end
 
 local function FilterOptions()
   local opts = {
@@ -75,16 +88,37 @@ local function Sorted()
     if Passes(rec, zone) then out[#out + 1] = rec end
   end
   local value = SORT_VALUE[state.sort]
+  local byClass = state.sort == "CLASS"
+  local asc = state.sortDir == "ASC"
   table.sort(out, function(a, b)
     local ap, bp = a.pinned and true or false, b.pinned and true or false
     if ap ~= bp then return ap end
     if value then
       local va, vb = value(a), value(b)
-      if va ~= vb then return va > vb end
-      if a.hateScore ~= b.hateScore then return a.hateScore > b.hateScore end
+      if va ~= vb then
+        if state.sort == "LEVEL" then
+          if va <= 0 then return false end
+          if vb <= 0 then return true end
+        end
+        if asc then return va < vb else return va > vb end
+      end
+      local ha, hb = a.hateScore or 0, b.hateScore or 0
+      if ha ~= hb then return ha > hb end
+    elseif byClass then
+      local ca, cb = ClassSortKey(a), ClassSortKey(b)
+      if ca ~= cb then
+        if not ca then return false end
+        if not cb then return true end
+        if asc then return ca < cb else return ca > cb end
+      end
+      local ha, hb = a.hateScore or 0, b.hateScore or 0
+      if ha ~= hb then return ha > hb end
     end
     local an, bn = ns.DisplayName(a):lower(), ns.DisplayName(b):lower()
-    if an ~= bn then return an < bn end
+    if an ~= bn then
+      if state.sort == "NAME" and not asc then return an > bn end
+      return an < bn
+    end
     return a.key < b.key
   end)
   return out
@@ -107,21 +141,15 @@ local function Build()
   tinsert(UISpecialFrames, "NemesisForeverMainFrame")
   local inset = frame.inset
 
-  -- Header: dark faction section (like the quest log's "Rewards" band)
+  -- Header: dark crimson band
   local header = UI.Section(frame)
   header:SetPoint("TOPLEFT", inset.side, -inset.top)
   header:SetPoint("TOPRIGHT", -inset.side, -inset.top)
   header:SetHeight(64)
   header:SetClipsChildren(true)
 
-  local crest = header:CreateTexture(nil, "ARTWORK")
-  crest:SetTexture(Theme:GetTexture("CREST"))
-  crest:SetSize(120, 120)
-  crest:SetPoint("RIGHT", header, "RIGHT", 14, -8)
-  crest:SetAlpha(0.22)
-
   local icon = header:CreateTexture(nil, "OVERLAY")
-  icon:SetTexture(Theme:GetTexture("FACTION_ICON"))
+  icon:SetTexture(Theme:GetTexture("EMBLEM"))
   icon:SetSize(44, 44)
   icon:SetPoint("LEFT", 10, 0)
 
@@ -132,6 +160,7 @@ local function Build()
   local subtitle = UI.Text(header, 11, "LIGHT_MUTED")
   subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
   subtitle:SetText(L["Your enemies remember you. You remember them."])
+  frame.subtitle = subtitle
 
   local accent = UI.Divider(frame, "RULE_DARK", 0.9)
   accent:SetPoint("TOPLEFT", header, "BOTTOMLEFT")
@@ -155,9 +184,11 @@ local function Build()
   sortLabel:SetText(L["Sort:"])
   local sort = UI.Choice(frame, 120, SORTS, function() return state.sort end, function(v)
     state.sort = v
+    state.sortDir = DefaultSortDir(v)
     Main:Refresh()
   end)
   sort:SetPoint("LEFT", sortLabel, "RIGHT", 6, 0)
+  frame.sortButton = sort
 
   local filterLabel = UI.Text(frame, 12, "LIGHT_TEXT")
   filterLabel:SetPoint("LEFT", sort, "RIGHT", 14, 0)
@@ -191,6 +222,15 @@ local function Build()
   list:SetPoint("BOTTOMLEFT", footerBand, "TOPLEFT", 0, 6)
   list:SetWidth(356)
   list.onSelect = function(rec) Main:Select(rec.key) end
+  list.onSort = function(sortKey)
+    if state.sort == sortKey then
+      state.sortDir = (state.sortDir == "ASC") and "DESC" or "ASC"
+    else
+      state.sort = sortKey
+      state.sortDir = "ASC"
+    end
+    Main:Refresh()
+  end
   frame.list = list
 
   local details = UI.EnemyDetails(frame)
@@ -198,7 +238,18 @@ local function Build()
   details:SetPoint("BOTTOMRIGHT", footerBand, "TOPRIGHT", 0, 6)
   frame.details = details
 
-  frame:SetScript("OnShow", function() Main:Refresh() end)
+  frame:SetScript("OnShow", function()
+    if frame.subtitle then
+      if ns.arsenalActive then
+        frame.subtitle:SetText(L["Paused while Arsenal Forever is enabled — viewing saved ledger only."])
+        UI.SetColor(frame.subtitle, "ACCENT")
+      else
+        frame.subtitle:SetText(L["Your enemies remember you. You remember them."])
+        UI.SetColor(frame.subtitle, "LIGHT_MUTED")
+      end
+    end
+    Main:Refresh()
+  end)
   frame:Hide()
 end
 
@@ -218,7 +269,9 @@ function Main:Refresh()
   if not self.selected and data[1] then self.selected = data[1].key end
   frame.list:SetData(data)
   frame.list:SetSelected(self.selected)
+  frame.list:SetSort(state.sort, state.sortDir)
   frame.details:SetRecord(ns.Ledger:Get(self.selected))
+  frame.sortButton:Refresh()
   frame.filterButton:Refresh()
 
   local t = ns.Ledger:Totals()

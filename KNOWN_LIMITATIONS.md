@@ -31,7 +31,6 @@ These are discoveries and assumptions about the WoW Forever client (1.60.1, Inte
 - The marker is not mouse-enabled, so there is no hover tooltip. This keeps it from stealing clicks from the plate.
 
 ## Theme
-- Only native client textures are used: faction icons, BG timer logos, raid target skull, combat swords and rock background. *Texture paths are unverified on Forever.* A missing texture shows as an empty area but does not cause errors.
+- The addon uses a unified dark-crimson, antique-gold, and aged-parchment theme with bundled war-helm textures (`Media/icon.tga` and `Media/minimap.tga`). UI accents otherwise use native client textures (raid target skull, combat swords, rock background). A missing native texture shows as an empty area but does not cause errors.
 - The window frame uses the `ButtonFrameTemplateNoPortrait` NineSlice layout when the client has it, and otherwise falls back to a dark dialog border.
 - Parchment uses a native atlas only if `C_Texture.GetAtlasInfo` confirms it exists. Otherwise it is drawn as a parchment colour with darkened edges. `/nemesis debug api` reports which one is in use.
-- Neutral characters use the Alliance palette.

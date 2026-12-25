@@ -32,6 +32,7 @@ function DB:Init()
   for k, v in pairs(C.DEFAULT_SETTINGS) do
     if db.settings[k] == nil then db.settings[k] = v end
   end
+  db.settings.themeOverride = nil
   db.characters = db.characters or {}
   ns.db = db
   ns.settings = db.settings
@@ -124,6 +125,15 @@ end
 function Ledger:FindByGUID(guid)
   if not guid then return nil end
   return self:Get(byGUID[guid])
+end
+
+function Ledger:HasPotentialMatch(guid, name)
+  if guid and byGUID[guid] then return true end
+  if name then
+    local nk = NameKey(name)
+    if nk and byName[nk] then return true end
+  end
+  return false
 end
 
 -- All records whose name (or name+realm, or key) matches `text`, case-insensitive.

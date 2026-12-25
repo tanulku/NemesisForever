@@ -181,6 +181,23 @@ function Debug:ApiReport()
   print("  parchment atlas: " .. tostring(ns.Theme:ParchmentAtlas() or "none (drawn parchment)"))
 end
 
-ns:Listen("DB_READY", function()
-  for _, ev in ipairs(WATCHED) do ns:On(ev, function() end) end
+local debugFrame = CreateFrame("Frame")
+debugFrame:SetScript("OnEvent", function(_, event, ...)
+  if ns.DebugTap then ns.DebugTap(event, ...) end
 end)
+
+local debugActive = false
+function Debug:SetActive(on)
+  on = on and true or false
+  if on == debugActive then return end
+  debugActive = on
+  debugFrame:UnregisterAllEvents()
+  if not on then return end
+  for _, ev in ipairs(WATCHED) do
+    local ok = pcall(debugFrame.RegisterEvent, debugFrame, ev)
+    if not ok then
+      ns.unsupportedEvents = ns.unsupportedEvents or {}
+      ns.unsupportedEvents[ev] = true
+    end
+  end
+end

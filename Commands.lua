@@ -117,7 +117,6 @@ local function Help()
     "/nemesis note <name> <text>",
     "/nemesis pin <name>",
     "/nemesis debug on | off | events | plates | api | deaths | purge",
-    "/nemesis debug theme horde | alliance | auto - preview a faction theme",
     "/nemesis testalert | testprompt | testdeath <name> | testhate <name> <score>",
   }
   for _, l in ipairs(lines) do print("  " .. L[l]) end
@@ -128,9 +127,11 @@ local function Debug(arg)
   local s = ns.settings
   if arg == "" then
     s.debug = not s.debug
+    if ns.Debug then ns.Debug:SetActive(ns:IsEnabled() and s.debug) end
     ns.Print(L["Debug mode"] .. ": " .. (s.debug and "ON" or "OFF"))
   elseif arg == "on" or arg == "off" then
     s.debug = arg == "on"
+    if ns.Debug then ns.Debug:SetActive(ns:IsEnabled() and s.debug) end
     ns.Print(L["Debug mode"] .. ": " .. (s.debug and "ON" or "OFF"))
   elseif arg == "events" then
     ns.Debug:PrintEvents(30)
@@ -144,15 +145,6 @@ local function Debug(arg)
     for _, l in ipairs(ns.DeathAttribution.lastEvidence or { "no death this session" }) do print("  " .. l) end
   elseif arg == "purge" then
     ns.Print(string.format(L["Removed %d synthetic test records."], ns.Ledger:PurgeSynthetic()))
-  elseif arg:match("^theme") then
-    local which = arg:match("^theme%s+(%a+)$")
-    local themes = { horde = "Horde", alliance = "Alliance", auto = false }
-    if themes[which] == nil then
-      ns.Print(L["Usage: /nemesis debug theme horde | alliance | auto"])
-      return
-    end
-    s.themeOverride = themes[which] or nil
-    ReloadUI()
   else
     Help()
   end
@@ -220,7 +212,7 @@ local handlers = {
   testalert = function() ns.Alerts:Test() end,
   testprompt = function()
     -- Fake candidates of the opposing faction; picking one records a [TEST] death.
-    local horde = ns.Theme:GetFaction() == "Horde"
+    local horde = ((ns.char and ns.char.faction) or ns.Safe((UnitFactionGroup("player")))) == "Horde"
     local candidates = horde and {
       { name = "Valerian", realm = "Brightblade", race = "Human", class = "PALADIN", synthetic = true },
       { name = "Elyra", realm = "Dawnwhisper", race = "Night Elf", class = "HUNTER", synthetic = true },
@@ -245,15 +237,19 @@ local handlers = {
   end,
 }
 
-SLASH_NEMESISFOREVER1 = "/nemesis"
-SLASH_NEMESISFOREVER2 = "/nf"
-SlashCmdList.NEMESISFOREVER = function(msg)
-  if not ns.char then
-    ns.Print(L["Still loading, try again in a moment."])
-    return
+ns:Listen("LOGIN", function()
+  if not ns.arsenalActive then
+    SLASH_NEMESISFOREVER1 = "/nemesis"
+    SLASH_NEMESISFOREVER2 = "/nf"
+    SlashCmdList.NEMESISFOREVER = function(msg)
+      if not ns.char then
+        ns.Print(L["Still loading, try again in a moment."])
+        return
+      end
+      msg = ns.Trim(msg or "")
+      local cmd, rest = msg:match("^(%S*)%s*(.*)$")
+      local fn = handlers[(cmd or ""):lower()]
+      if fn then fn(rest) else Help() end
+    end
   end
-  msg = ns.Trim(msg or "")
-  local cmd, rest = msg:match("^(%S*)%s*(.*)$")
-  local fn = handlers[(cmd or ""):lower()]
-  if fn then fn(rest) else Help() end
-end
+end)

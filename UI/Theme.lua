@@ -1,5 +1,5 @@
 -- NemesisForever - Theme
--- Faction theme engine plus a small widget factory. View code only ever asks
+-- Unified theme engine plus a small widget factory. View code only ever asks
 -- for semantic tokens (PRIMARY, ACCENT, PARCHMENT...), never literal colors.
 
 local ADDON, ns = ...
@@ -19,74 +19,38 @@ local function RGB(hex)
   }
 end
 
--- Only native client textures are referenced; nothing is bundled.
--- Style: retail quest log. Dark metal window chrome, aged-parchment pages
--- with dark-ink text and Morpheus headings, dark "Rewards"-style sections
--- with light tan text, and native red buttons. Faction identity lives in the
--- crest, faction icon, section tint, rules and accents.
-local PALETTES = {
-  Alliance = {
-    colors = {
-      PRIMARY = RGB("183B68"),     -- Alliance navy
-      PRIMARY_BRIGHT = RGB("245AA5"),
-      ACCENT = RGB("E7C45B"),      -- Alliance gold
-      BUTTON_TEXT = RGB("F2DA8C"),
-      RULE = RGB("8C6A1C"),        -- dark gold rules on parchment
-      RULE_DARK = RGB("C9A54A"),   -- gold rules on dark sections
-      WINDOW_BG = RGB("15161A"),
-      SECTION = RGB("16202E"),     -- dark section, navy-tinted
-      BORDER = RGB("4A3826"),      -- inset/bar edges
-      PARCHMENT = RGB("E6CF9C"),
-      PARCHMENT_EDGE = RGB("5A3A18"),
-      PARCHMENT_DARK = RGB("D8BC86"),
-      INK = RGB("24170B"),
-      INK_MUTED = RGB("5C4630"),
-      TITLE = RGB("1F130A"),       -- headings on parchment
-      TEXT = RGB("2E1F10"),
-      TEXT_MUTED = RGB("5C4630"),
-      LIGHT_TITLE = RGB("E9D3A0"), -- headings on dark ("Rewards")
-      LIGHT_TEXT = RGB("D9C7A0"),
-      LIGHT_MUTED = RGB("A08F70"),
-      HOSTILE = RGB("B52B2B"),     -- the enemy faction's color
-      HIGHLIGHT = RGB("245AA5"),
-    },
-    textures = {
-      FACTION_ICON = "Interface\\FriendsFrame\\PlusManz-Alliance",
-      CREST = "Interface\\Timer\\Alliance-Logo",
-    },
-    title = "ALLIANCE NEMESIS LEDGER",
+-- Only native client textures plus the Nemesis Forever emblem are referenced.
+-- Style: dark metal window chrome, aged-parchment pages with dark-ink text
+-- and Morpheus headings, dark crimson sections with light tan text, and gold accents.
+local PALETTE = {
+  colors = {
+    PRIMARY = RGB("7B1E1E"),
+    PRIMARY_BRIGHT = RGB("A12525"),
+    ACCENT = RGB("E7C45B"),
+    BUTTON_TEXT = RGB("F2DA8C"),
+    RULE = RGB("7B1E1E"),
+    RULE_DARK = RGB("C9A54A"),
+    WINDOW_BG = RGB("141212"),
+    SECTION = RGB("210D0D"),
+    BORDER = RGB("4A3020"),
+    PARCHMENT = RGB("E6CF9C"),
+    PARCHMENT_EDGE = RGB("593B17"),
+    PARCHMENT_DARK = RGB("D8BC86"),
+    INK = RGB("24170B"),
+    INK_MUTED = RGB("5C4630"),
+    TITLE = RGB("1F130A"),
+    TEXT = RGB("2E1F10"),
+    TEXT_MUTED = RGB("5C4630"),
+    LIGHT_TITLE = RGB("E8D4A1"),
+    LIGHT_TEXT = RGB("D9C7A0"),
+    LIGHT_MUTED = RGB("A08F70"),
+    HOSTILE = RGB("B52B2B"),
+    HIGHLIGHT = RGB("A12525"),
   },
-  Horde = {
-    colors = {
-      PRIMARY = RGB("7B1E1E"),     -- Horde deep red
-      PRIMARY_BRIGHT = RGB("A12525"),
-      ACCENT = RGB("D76821"),      -- danger orange
-      BUTTON_TEXT = RGB("E8D9B4"), -- bone
-      RULE = RGB("7B1E1E"),
-      RULE_DARK = RGB("C0392B"),
-      WINDOW_BG = RGB("181412"),
-      SECTION = RGB("2A1512"),     -- dark section, blood-tinted
-      BORDER = RGB("4A3020"),
-      PARCHMENT = RGB("DDC398"),
-      PARCHMENT_EDGE = RGB("4F2A12"),
-      PARCHMENT_DARK = RGB("CBAE7E"),
-      INK = RGB("1A1410"),         -- charcoal ink
-      INK_MUTED = RGB("57412F"),
-      TITLE = RGB("1A1410"),
-      TEXT = RGB("2B1D12"),
-      TEXT_MUTED = RGB("57412F"),
-      LIGHT_TITLE = RGB("E8D9B4"), -- bone
-      LIGHT_TEXT = RGB("D7C7A4"),
-      LIGHT_MUTED = RGB("9C9088"),
-      HOSTILE = RGB("245AA5"),
-      HIGHLIGHT = RGB("A12525"),
-    },
-    textures = {
-      FACTION_ICON = "Interface\\FriendsFrame\\PlusManz-Horde",
-      CREST = "Interface\\Timer\\Horde-Logo",
-    },
-    title = "HORDE NEMESIS LEDGER",
+  textures = {
+    EMBLEM = "Interface\\AddOns\\NemesisForever\\Media\\minimap",
   },
+  title = "NEMESIS LEDGER",
 }
 
 -- Native parchment atlases to try (verified at runtime with C_Texture.GetAtlasInfo).
@@ -101,7 +65,7 @@ local SHARED_TEXTURES = {
   SKULL = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8",
   PIN = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1",
   SWORDS = "Interface\\WorldStateFrame\\CombatSwords",
-  HELMET = "Interface\\AddOns\\NemesisForever\\Media\\helmet",
+  HELMET = "Interface\\AddOns\\NemesisForever\\Media\\minimap",
 }
 
 -- Retail metal window chrome, applied with NineSliceUtil when the client has it.
@@ -125,25 +89,14 @@ local SOUNDS = {
   REVENGE = { kit = "READY_CHECK", id = 8960 },
 }
 
-local faction = "Alliance"
-
-function Theme:Resolve()
-  local f = (ns.settings and ns.settings.themeOverride)
-    or (ns.char and ns.char.faction) or ns.Safe((UnitFactionGroup("player")))
-  -- Neutral/unknown characters fall back to the Alliance palette.
-  faction = PALETTES[f] and f or "Alliance"
-end
-
-function Theme:GetFaction()
-  return faction
-end
+function Theme:Resolve() end
 
 function Theme:Palette()
-  return PALETTES[faction]
+  return PALETTE
 end
 
 function Theme:GetColor(token)
-  return self:Palette().colors[token] or { 1, 1, 1 }
+  return PALETTE.colors[token] or { 1, 1, 1 }
 end
 
 function Theme:GetRankColor(rankKey)
@@ -152,11 +105,11 @@ function Theme:GetRankColor(rankKey)
 end
 
 function Theme:GetTexture(key)
-  return self:Palette().textures[key] or SHARED_TEXTURES[key]
+  return PALETTE.textures[key] or SHARED_TEXTURES[key]
 end
 
 function Theme:GetTitle()
-  return L[self:Palette().title]
+  return L[PALETTE.title]
 end
 
 function Theme:GetSound(key)
@@ -170,9 +123,6 @@ function Theme:PlaySound(key)
   local id = self:GetSound(key)
   if id then pcall(PlaySound, id, "Master") end
 end
-
-ns:Listen("LOGIN", function() Theme:Resolve() end)
-ns:Listen("FACTION_CHANGED", function() Theme:Resolve() end)
 
 ---------------------------------------------------------------------------
 -- Widget factory
@@ -385,7 +335,7 @@ function UI.Note(f)
   UI.Parchment(f, 6)
 end
 
--- Dark band like the quest log's "Rewards" section, tinted per faction.
+-- Dark band like the quest log's "Rewards" section.
 function UI.Section(parent)
   local f = CreateFrame("Frame", nil, parent)
   local bg = f:CreateTexture(nil, "BACKGROUND", nil, 1)

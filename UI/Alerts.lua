@@ -18,7 +18,8 @@ local function Build()
   banner = CreateFrame("Frame", "NemesisForeverAlert", UIParent, "BackdropTemplate")
   banner:SetSize(440, 120)
   banner:SetPoint("TOP", UIParent, "TOP", 0, -150)
-  banner:SetFrameStrata("HIGH")
+  banner:SetFrameStrata("FULLSCREEN_DIALOG")
+  banner:SetFrameLevel(100)
   banner:EnableMouse(false)
   UI.Note(banner)
 
@@ -207,7 +208,7 @@ end
 
 -- Debug: a fake banner that touches no saved data.
 function Alerts:Test()
-  local horde = Theme:GetFaction() == "Horde"
+  local horde = ((ns.char and ns.char.faction) or ns.Safe((UnitFactionGroup("player")))) == "Horde"
   self:Spotted({
     key = "test", name = horde and "Valerian" or "Grimjaw",
     race = horde and "Human" or "Orc", class = horde and "PALADIN" or "WARRIOR",
@@ -222,7 +223,8 @@ local function BuildPrompt()
   prompt = CreateFrame("Frame", "NemesisForeverKillerPrompt", UIParent, "BackdropTemplate")
   prompt:SetSize(340, 80)
   prompt:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-  prompt:SetFrameStrata("DIALOG")
+  prompt:SetFrameStrata("FULLSCREEN_DIALOG")
+  prompt:SetToplevel(true)
   prompt:SetMovable(true)
   prompt:EnableMouse(true)
   prompt:RegisterForDrag("LeftButton")
@@ -340,6 +342,20 @@ function Alerts:GroupDeath(recs)
     color = Theme:GetRankColor(top.rank),
     sound = "DEATH_RECORDED",
   })
+end
+
+function Alerts:HideAll()
+  wipe(queue)
+  if banner then
+    banner.token = nil
+    banner.fadeIn:Stop()
+    banner.fadeOut:Stop()
+    banner:Hide()
+  end
+  if prompt then
+    prompt.token = nil
+    prompt:Hide()
+  end
 end
 
 ns:Listen("ENEMY_SPOTTED", function(rec) Alerts:Spotted(rec) end)

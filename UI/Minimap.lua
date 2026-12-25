@@ -20,6 +20,10 @@ local function ShowTooltip(owner, anchor)
   GameTooltip:SetOwner(owner, anchor or "ANCHOR_LEFT")
   local accent = Theme:GetColor("ACCENT")
   GameTooltip:AddLine("Nemesis Forever", accent[1], accent[2], accent[3])
+  if ns.arsenalActive then
+    GameTooltip:AddLine(L["Paused while Arsenal Forever is enabled"], 0.95, 0.72, 0.35)
+    GameTooltip:AddLine(" ")
+  end
   local t = ns.Ledger:Totals()
   if t.top then
     local c = Theme:GetRankColor(t.top.rank)
@@ -47,7 +51,7 @@ local function Build()
   bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
   bg:SetSize(24, 24)
   bg:SetPoint("CENTER", 0, 1)
-  UI.SetColor(bg, "PRIMARY", 1)
+  bg:SetVertexColor(0.08, 0.06, 0.06, 1)
 
   local icon = button:CreateTexture(nil, "ARTWORK")
   icon:SetTexture(Theme:GetTexture("HELMET"))

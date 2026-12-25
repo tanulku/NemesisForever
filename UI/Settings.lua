@@ -59,6 +59,11 @@ local function Build()
   local title = UI.Text(header, 20, "LIGHT_TITLE", true)
   title:SetPoint("LEFT", 12, 0)
   title:SetText(L["Settings"])
+  local pausedNote = UI.Text(header, 11, "ACCENT", false, "RIGHT")
+  pausedNote:SetPoint("RIGHT", -12, 0)
+  pausedNote:SetText(L["Paused while Arsenal Forever is enabled"])
+  pausedNote:Hide()
+  frame.pausedNote = pausedNote
 
   local panel = UI.ParchmentPanel(frame)
   panel:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -6)
@@ -152,6 +157,7 @@ local function Build()
 
   frame:SetScript("OnShow", function(self)
     self:SetScale(ns.settings.uiScale or 1)
+    if self.pausedNote then self.pausedNote:SetShown(ns.arsenalActive and true or false) end
     for _, c in ipairs(self.controls) do c:Refresh() end
   end)
   frame:Hide()
