@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - Test alert fix (2026-12-25)
+
+### Fixed
+- **Test alert hate score:** changed the hardcoded test alert banner `hateScore` in `UI/Alerts.lua` from `91` to `90` so it aligns with the 5-point Hate Meter increment.
+
 ## 1.0.0 - Standalone relaunch (2026-12-24)
 
 Synchronized with all Nemesis fixes and polish from Arsenal Forever v1.3.0, refreshed branding assets, and zero-conflict coexistence.
