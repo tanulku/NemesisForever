@@ -89,12 +89,6 @@ local SOUNDS = {
   REVENGE = { kit = "READY_CHECK", id = 8960 },
 }
 
-function Theme:Resolve() end
-
-function Theme:Palette()
-  return PALETTE
-end
-
 function Theme:GetColor(token)
   return PALETTE.colors[token] or { 1, 1, 1 }
 end
@@ -513,7 +507,7 @@ function UI.Divider(parent, token, alpha)
   return t
 end
 
--- Icon texture for a rank: skull for Nemesis+, crossed swords for Rival/Archenemy.
+-- Icon texture for a rank: war-helm for Nemesis+, crossed swords for Rival/Archenemy, raid star for pinned.
 function UI.SetRankIcon(tex, rankKey, pinned)
   local idx = ns.Rankings:Index(rankKey)
   if idx >= ns.Rankings:Index("NEMESIS") then

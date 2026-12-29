@@ -19,7 +19,7 @@ Minimap button: left-click opens the ledger, right-click adds your current enemy
 | `/nemesis show` / `hide` / `list` / `settings` | Window, chat list, settings |
 | `/nemesis nearby` | Known enemies the game is currently showing you |
 | `/nemesis target` | Add or show your current enemy target |
-| `/nemesis add <Name-Realm>` | Manual add (quote names with spaces) |
+| `/nemesis add <Name-Realm>` | Manual add (supports spaces with or without quotes) |
 | `/nemesis remove <name>` / `note <name> <text>` / `pin <name>` | Manage entries |
 | `/nemesis debug on\|off\|events\|plates\|api\|deaths\|last\|purge` | Debug tools |
 | `/nemesis testalert` / `testprompt` / `testdeath <name>` / `testhate <name> <score>` | Synthetic tests, marked `[TEST]` |

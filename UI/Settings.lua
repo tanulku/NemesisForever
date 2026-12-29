@@ -72,7 +72,10 @@ local function Build()
   mini:SetPoint("RIGHT", header, "RIGHT", -114, 0)
   mini:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["The Nemesis Forever button on the minimap. Hidden, open the ledger with /nemesis."], 1, 1, 1, 1, true)
+    local tip = ns.arsenalActive
+      and L["The Nemesis Forever button on the minimap. Hidden, open via AddOn Compartment or Options > AddOns > Nemesis Forever."]
+      or L["The Nemesis Forever button on the minimap. Hidden, open the ledger with /nemesis."]
+    GameTooltip:SetText(tip, 1, 1, 1, 1, true)
     GameTooltip:Show()
   end)
   mini:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -159,7 +162,7 @@ local function Build()
     L["Adding enemies manually:"],
     L["- Target an enemy-faction player, then right-click the minimap button to add them."],
     L["- Or use the Add Target button in the ledger, or type /nemesis target."],
-    L["- No target? Type /nemesis add Name (quote full names: /nemesis add \"Grimjaw Bloodfang\")."],
+    L["- No target? Type /nemesis add Name (or /nemesis add Grimjaw Bloodfang)."],
   }, "\n"))
 
   holder:SetHeight(note:GetStringHeight() + 12 + tips:GetStringHeight())

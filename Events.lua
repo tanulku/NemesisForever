@@ -46,9 +46,7 @@ function ns:On(event, fn)
   if not eventHandlers[event] then
     eventHandlers[event] = {}
     if enabled then
-      if not RegisterGameEvent(event) then
-        eventHandlers[event] = {}
-      end
+      RegisterGameEvent(event)
     end
   end
   table.insert(eventHandlers[event], fn)
@@ -123,7 +121,6 @@ lifecycle:SetScript("OnEvent", function(_, event, arg1)
     ns:Fire("DB_READY")
   elseif event == "PLAYER_LOGIN" then
     ns.DB:InitCharacter()
-    if ns.Theme then ns.Theme:Resolve() end
     ns.arsenalActive = IsArsenalLoaded()
     ns:Fire("LOGIN")
     if ns.arsenalActive then

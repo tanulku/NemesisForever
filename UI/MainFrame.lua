@@ -167,7 +167,10 @@ local function Build()
   mini:SetPoint("RIGHT", header, "RIGHT", -114, 0)
   mini:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["The Nemesis Forever button on the minimap. Hidden, open the ledger with /nemesis."], 1, 1, 1, 1, true)
+    local tip = ns.arsenalActive
+      and L["The Nemesis Forever button on the minimap. Hidden, open via AddOn Compartment or Options > AddOns > Nemesis Forever."]
+      or L["The Nemesis Forever button on the minimap. Hidden, open the ledger with /nemesis."]
+    GameTooltip:SetText(tip, 1, 1, 1, 1, true)
     GameTooltip:Show()
   end)
   mini:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -245,7 +248,7 @@ local function Build()
       state.sortDir = (state.sortDir == "ASC") and "DESC" or "ASC"
     else
       state.sort = sortKey
-      state.sortDir = "ASC"
+      state.sortDir = DefaultSortDir(sortKey)
     end
     Main:Refresh()
   end
