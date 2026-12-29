@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 - Hardening, Alert Polish & Performance Caches (2026-12-29)
+
+### Fixed & Optimized
+- **Nameplate & Disabled Guards (`Detection/Proximity.lua`, `UI/Nameplates.lua`, `Events.lua`):** Added `IsForbidden()` checks before indexing plates, `IsEnabled()` guards in `Proximity:Rescan` and `Nameplates:Mark`, `plateKeys` wipe cleanup, and `ZONE_CHANGED_INDOORS` handling.
+- **Alerts & Killer Prompt (`UI/Alerts.lua`):** Bounded alert text widths with wrapping disabled and clamped `NemesisForeverKillerPrompt` with `UISpecialFrames` Escape-to-close support.
+- **Safety, Caches & UI (`Core.lua`, `Database.lua`, `Debug.lua`, `Detection/Revenge.lua`, `Detection/ZoneRules.lua`, `UI/EnemyDetails.lua`, `UI/Settings.lua`, `UI/Minimap.lua`):** Added `Revenge` pruning, duplicate `DebugTap` skip, nil-safe `EnemyDetails` reads, `Database` `INFO_FIELDS` reuse, `Core` `ClassColor` cache, `ZoneRules` `ns.Safe`, `HideUIPanel` combat guard, and `Minimap` `DragOnUpdate`/`OnHide` plus paused Right-click guard.
+
 ## 1.0.2 - Transparent war-helm icons (2026-12-28)
 
 ### Changed
