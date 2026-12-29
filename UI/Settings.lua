@@ -201,7 +201,7 @@ local function RegisterBlizzardPanel()
   open:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -16)
   open:SetText(L["Open Nemesis Forever Settings"])
   open:SetScript("OnClick", function()
-    if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
+    if SettingsPanel and SettingsPanel:IsShown() and not InCombatLockdown() then HideUIPanel(SettingsPanel) end
     Settings_:Show()
   end)
   local ok, category = pcall(Settings.RegisterCanvasLayoutCategory, canvas, "Nemesis Forever")

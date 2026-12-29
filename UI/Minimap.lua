@@ -34,8 +34,21 @@ local function ShowTooltip(owner, anchor)
   GameTooltip:AddDoubleLine(L["Killed you / Revenge:"], t.deaths .. " / " .. t.revenge, 0.8, 0.8, 0.8, 1, 1, 1)
   GameTooltip:AddLine(" ")
   GameTooltip:AddLine(L["Left-click: open ledger"], 0.6, 0.6, 0.6)
-  GameTooltip:AddLine(L["Right-click: add current target   Drag: move"], 0.6, 0.6, 0.6)
+  if ns.arsenalActive then
+    GameTooltip:AddLine(L["Drag: move"], 0.6, 0.6, 0.6)
+  else
+    GameTooltip:AddLine(L["Right-click: add current target   Drag: move"], 0.6, 0.6, 0.6)
+  end
   GameTooltip:Show()
+end
+
+local function DragOnUpdate()
+  local mx, my = Minimap:GetCenter()
+  local s = Minimap:GetEffectiveScale()
+  if not (mx and my and s and s > 0) then return end
+  local cx, cy = GetCursorPosition()
+  ns.settings.minimapAngle = math.deg(math.atan2(cy / s - my, cx / s - mx))
+  UpdatePosition()
 end
 
 local function Build()
@@ -69,18 +82,19 @@ local function Build()
   UI.SetColor(border, "ACCENT", 1)
 
   button:SetScript("OnClick", function(_, btn)
-    if btn == "RightButton" then ns.Commands:AddTarget(false) else ns.Main:Toggle() end
+    if btn == "RightButton" then
+      if ns.arsenalActive then
+        ns.Print(L["Paused while Arsenal Forever is enabled"])
+        return
+      end
+      ns.Commands:AddTarget(false)
+    else
+      ns.Main:Toggle()
+    end
   end)
-  button:SetScript("OnDragStart", function(self)
-    self:SetScript("OnUpdate", function()
-      local mx, my = Minimap:GetCenter()
-      local cx, cy = GetCursorPosition()
-      local s = Minimap:GetEffectiveScale()
-      ns.settings.minimapAngle = math.deg(math.atan2(cy / s - my, cx / s - mx))
-      UpdatePosition()
-    end)
-  end)
+  button:SetScript("OnDragStart", function(self) self:SetScript("OnUpdate", DragOnUpdate) end)
   button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+  button:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil) end)
   button:SetScript("OnEnter", function(self) ShowTooltip(self) end)
   button:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
@@ -100,7 +114,15 @@ ns:Listen("SETTINGS_CHANGED", function() MM:Refresh() end)
 
 -- AddOn compartment (declared in the .toc)
 function NemesisForever_OnCompartmentClick(_, button)
-  if button == "RightButton" then ns.Commands:AddTarget(false) else ns.Main:Toggle() end
+  if button == "RightButton" then
+    if ns.arsenalActive then
+      ns.Print(L["Paused while Arsenal Forever is enabled"])
+      return
+    end
+    ns.Commands:AddTarget(false)
+  else
+    ns.Main:Toggle()
+  end
 end
 
 function NemesisForever_OnCompartmentEnter(_, menuButton)
