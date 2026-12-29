@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4 - Cleanup, Sort/Command Fixes & Hygiene (2026-12-29)
+
+### Fixed & Cleaned Up
+- **Commands & Sorting (`Commands.lua`, `UI/MainFrame.lua`, `UI/EnemyList.lua`):** Added unquoted multi-word name support for `/nemesis add`, `remove`, `pin`, and `testdeath`; fixed duplicate checks against formatted display names; aligned header clicks and tooltips with each column's natural default sort order; and updated paused `/nemesis` tooltip notes.
+- **Dead Code & Docs (`Core.lua`, `Constants.lua`, `Database.lua`, `Events.lua`, `Detection/Proximity.lua`, `UI/Theme.lua`, `KNOWN_LIMITATIONS.md`, `README.md`):** Removed unused helpers, constants, and the unused `FACTION_CHANGED` event, updated `Theme.lua` and `KNOWN_LIMITATIONS.md` war-helm/star notes, and synced `README.md`.
+- **Repo Hygiene:** Normalized tracked file modes to `100644` and upgraded CI to `actions/checkout@v5`.
+
 ## 1.0.3 - Hardening, Alert Polish & Performance Caches (2026-12-29)
 
 ### Fixed & Optimized
