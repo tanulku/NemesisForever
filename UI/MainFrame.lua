@@ -149,7 +149,10 @@ local function Build()
   header:SetClipsChildren(true)
 
   local icon = header:CreateTexture(nil, "OVERLAY")
-  icon:SetTexture(Theme:GetTexture("EMBLEM"))
+  local embTex = Theme:GetTexture("EMBLEM")
+  if not pcall(icon.SetTexture, icon, embTex, "CLAMP", "CLAMP", "TRILINEAR") then
+    icon:SetTexture(embTex)
+  end
   icon:SetSize(44, 44)
   icon:SetPoint("LEFT", 10, 0)
 

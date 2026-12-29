@@ -29,7 +29,7 @@ Minimap button: left-click opens the ledger, right-click adds your current enemy
 - `Rivalry/`: ranks, Hate Meter scoring, and encounter history.
 - `Detection/`: zone rules, zone-cached death attribution, fast-path proximity matching, and revenge. Forever API quirks are isolated here.
 - `UI/`: the unified dark-crimson, gold, and parchment theme engine and views. Views only use semantic theme tokens.
-- `Media/`: bundled war-helm `icon.tga` and `minimap.tga` textures, plus custom `skull.tga` for Nemesis+ rank and alert icons.
+- `Media/`: bundled `128×128` transparent war-helm `icon.tga` and `minimap.tga` textures (also used for Nemesis+ rank and alert icons).
 
 See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for Forever API constraints and [CHANGELOG.md](CHANGELOG.md) for changes.
 

@@ -54,7 +54,10 @@ local function Build()
   bg:SetVertexColor(0.08, 0.06, 0.06, 1)
 
   local icon = button:CreateTexture(nil, "ARTWORK")
-  icon:SetTexture(Theme:GetTexture("HELMET"))
+  local helmTex = Theme:GetTexture("HELMET")
+  if not pcall(icon.SetTexture, icon, helmTex, "CLAMP", "CLAMP", "TRILINEAR") then
+    icon:SetTexture(helmTex)
+  end
   icon:SetSize(22, 22)
   icon:SetPoint("CENTER", 0, 1)
 

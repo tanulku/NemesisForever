@@ -1,9 +1,9 @@
 # Changelog
 
-## 1.0.2 - Custom skull icons (2026-12-28)
+## 1.0.2 - Transparent war-helm icons (2026-12-28)
 
 ### Changed
-- **Custom Nemesis skull icon (`Media/skull.tga`, `UI/Theme.lua`, `UI/Alerts.lua`):** Replaced Blizzard's native raid skull (`UI-RaidTargetingIcon_8`) with the harmonized `128×128` obsidian, burnished-gold, and crimson-ruby transparent skull across Nemesis+ enemy list rows, hate bar rank icons, nameplate markers, and center-screen alert banners, with `TRILINEAR` texture filtering.
+- **Transparent hi-res war-helm icons (`Media/icon.tga`, `Media/minimap.tga`, `UI/Theme.lua`, `UI/Alerts.lua`, `UI/Minimap.lua`, `UI/MainFrame.lua`):** Upgraded `icon.tga` and `minimap.tga` to `128×128` smooth transparent cutouts of the Nemesis Forever war-helm, replaced Blizzard's native raid skull (`UI-RaidTargetingIcon_8`) with the war-helm across Nemesis+ enemy list rows, hate bar rank icons, nameplate markers, and center-screen alert banners (sized `26×26`), and enabled `TRILINEAR` texture filtering.
 
 ## 1.0.1 - Test alert fix (2026-12-25)
 
