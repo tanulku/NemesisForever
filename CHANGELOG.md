@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5 - Sighting Cascade, UI & Detection Optimizations (2026-12-29)
+
+### Optimized
+- **Sighting Cascade & Nameplates (`Database.lua`, `Rivalry/HateMeter.lua`, `UI/Nameplates.lua`):** Returned a change flag from `Ledger:UpdateInfo`, fired `LEDGER_CHANGED` in `RecordSighting` only when info or the sighting bonus actually changed, and cached rank/pin state on nameplate markers to skip redundant visual writes.
+- **Main Window & Dropdowns (`UI/MainFrame.lua`, `UI/Theme.lua`, `Database.lua`):** Throttled search input to `0.2 s`, added a non-SavedVariables `derivedCache` and decorate-sort-undecorate in `Sorted()`, cached `FilterOptions()` and `Ledger:Totals()`, and updated dropdown display text without regenerating menus when options are unchanged.
+- **Detection & Lookup (`Detection/DeathAttribution.lua`, `Detection/Proximity.lua`, `Database.lua`):** Checked readable GUID cache before `IsEnemyPlayer` in `DA:Observe`, tracked visible plate counts in O(1) via `plateKeyCounts`, and seeded `Ledger:FindByName` from `byName` with fallback for multi-word/realm queries.
+
 ## 1.0.4 - Cleanup, Sort/Command Fixes & Hygiene (2026-12-29)
 
 ### Fixed & Cleaned Up
