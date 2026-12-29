@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.6 - Hot-Path Allocation Cleanup & CI (2026-12-29)
+
+### Optimized
+- **Nameplates, Detection & UI (`UI/Nameplates.lua`, `Detection/Proximity.lua`, `Database.lua`, `Detection/DeathAttribution.lua`, `UI/Alerts.lua`, `UI/EnemyList.lua`):** Eliminated per-nameplate `pcall` closures, reused pre-read `GUID`/`name`/`realm` in `InfoFromUnit`, memoized `unit .. "target"` tokens and static sort comparators, switched alert/prompt tokens to monotonic integers, pruned expired `alertAt` entries on `ENTERING_WORLD`, and switched `EnemyList.lua` to `Rankings:AtLeast`.
+
+### Tooling
+- Added `.luacheckrc`, pure-Lua `tests/run.lua`, `.github/workflows/ci.yml`, and updated `.pkgmeta` ignores.
+
 ## 1.0.5 - Sighting Cascade, UI & Detection Optimizations (2026-12-29)
 
 ### Optimized
