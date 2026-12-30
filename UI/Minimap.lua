@@ -113,8 +113,8 @@ ns:Listen("LOGIN", function() MM:Refresh() end)
 ns:Listen("SETTINGS_CHANGED", function() MM:Refresh() end)
 
 -- AddOn compartment (declared in the .toc)
-function NemesisForever_OnCompartmentClick(_, button)
-  if button == "RightButton" then
+function NemesisForever_OnCompartmentClick(_, mouseButton)
+  if mouseButton == "RightButton" then
     if ns.arsenalActive then
       ns.Print(L["Paused while Arsenal Forever is enabled"])
       return

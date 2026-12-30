@@ -3,7 +3,7 @@
 local ADDON, ns = ...
 local L = ns.L
 local C = ns.Const
-local UI, Theme = ns.UI, ns.Theme
+local UI = ns.UI
 
 local Settings_ = {}
 ns.Settings = Settings_
